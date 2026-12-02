@@ -22,8 +22,12 @@ import {
 import { getGraphicsTier, GraphicsTier } from '../utils/capabilities';
 import { Formation, FormationBuilder, seededRandom } from './formationTypes';
 
+/** Takes over the particle camera each frame (3D mode flies it around). */
+export type CameraDriver = (camera: PerspectiveCamera) => void;
+
 export interface SceneDirector {
     morphTo(builder: FormationBuilder): void;
+    setCameraDriver(driver: CameraDriver | null): void;
     pause(): void;
     resume(): void;
     destroy(): void;
@@ -123,6 +127,7 @@ class Director implements SceneDirector {
     private accentTo = new Color('#38bdf8');
 
     private pointerTarget = { x: 10, y: 10 };
+    private cameraDriver: CameraDriver | null = null;
 
     private cleanupFns: (() => void)[] = [];
 
@@ -289,7 +294,9 @@ class Director implements SceneDirector {
         this.lastFrame = now;
 
         this.material.uniforms.uTime.value = (now - this.clockStart) / 1000;
-        this.material.uniforms.uScroll.value = window.scrollY / Math.max(window.innerHeight, 1);
+        // 3D mode locks the page, so keep the parallax where it was.
+        if (this.cameraDriver) this.cameraDriver(this.camera);
+        else this.material.uniforms.uScroll.value = window.scrollY / Math.max(window.innerHeight, 1);
 
         const morphT = Math.min((now - this.morphStart) / MORPH_MS, 1);
         this.material.uniforms.uMorph.value = morphT;
@@ -299,6 +306,15 @@ class Director implements SceneDirector {
 
         this.renderer.render(this.scene, this.camera);
     };
+
+    setCameraDriver(driver: CameraDriver | null): void {
+        this.cameraDriver = driver;
+        if (!driver) {
+            this.camera.position.set(0, 0, 55);
+            this.camera.quaternion.identity();
+        }
+        this.resume();
+    }
 
     pause(): void {
         this.running = false;
@@ -342,6 +358,14 @@ export function requestFormation(builder: FormationBuilder): void {
     director?.morphTo(builder);
 }
 
+let pendingDriver: CameraDriver | null = null;
+
+/** Latest driver wins; applied immediately if the director is alive. */
+export function setCameraDriver(driver: CameraDriver | null): void {
+    pendingDriver = driver;
+    director?.setCameraDriver(driver);
+}
+
 /** Called by scene/stage.ts once three.js is loaded. Tier is re-checked here. */
 export function createDirector(): void {
     if (director) return;
@@ -356,4 +380,5 @@ export function createDirector(): void {
         return;
     }
     if (pendingBuilder) director.morphTo(pendingBuilder);
+    if (pendingDriver) director.setCameraDriver(pendingDriver);
 }

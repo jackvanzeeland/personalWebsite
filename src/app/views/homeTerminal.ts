@@ -27,6 +27,8 @@ export interface CommandContext {
     projects?: ProjectEntry[];
     /** Commands typed this session, oldest first (including the current one). */
     history?: string[];
+    /** 3D mode (the `three` easter egg): can it run here, and is it on right now? */
+    three?: { supported: boolean; active: boolean };
 }
 export interface CommandResult {
     lines: Line[];
@@ -42,6 +44,8 @@ export interface CommandResult {
     /** Index of a progress-bar line that fills during the wait before the next line. */
     progressLine?: number;
     clear?: boolean;
+    /** Toggle 3D mode after printing the lines. */
+    effect?: 'three';
 }
 
 export const GITHUB_URL = 'https://github.com/jackvanzeeland';
@@ -176,6 +180,23 @@ const COMMANDS: Record<string, Handler> = {
             ? one(seg('✓ permission granted. ', 'ok'), { text: '/contact', tone: 'ok', href: '/contact' }, seg(" — let's talk."))
             : one(seg('jack is not in the sudoers file. This incident will be reported.', 'warn')),
     vim: () => one(seg('you can check out any time you like, but you can never leave.', 'dim')),
+    // Easter egg: deliberately left out of help and tab completion.
+    three: (_args, ctx) => {
+        if (ctx.three?.active) {
+            return { lines: [[seg('flattening … '), seg('back to 2D', 'dim')]], effect: 'three' };
+        }
+        if (ctx.three && !ctx.three.supported) {
+            return one(seg('three: your system prefers reduced motion, so this page stays flat.', 'dim'));
+        }
+        return {
+            lines: [
+                [seg('==> ', 'ok'), seg("import * as THREE from 'three'")],
+                [seg('  extruding this page into 3D … '), seg('ok', 'ok')],
+                [seg('  drag to orbit · WASD to fly · esc (or three) to exit', 'dim')]
+            ],
+            effect: 'three'
+        };
+    },
     rm: () => one(seg('nice try.', 'warn'))
 };
 

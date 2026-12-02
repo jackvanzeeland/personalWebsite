@@ -18,6 +18,7 @@ import type { View } from "./views/types";
 import { viewLoaders } from "./views/registry";
 import { initReveals } from "../utils/reveal";
 import { scheduleScene } from "../scene/stage";
+import { threeModeViewMounted, threeModeViewUnmounting } from "../scene/threeModeState";
 
 let currentView: View | null = null;
 let mountToken = 0;
@@ -33,6 +34,7 @@ async function showRoute(match: RouteMatch): Promise<void> {
   const viewRoot = document.getElementById("view-root");
   if (!viewRoot) return;
 
+  threeModeViewUnmounting();
   currentView?.unmount();
   currentView = null;
   viewRoot.replaceChildren();
@@ -53,6 +55,7 @@ async function showRoute(match: RouteMatch): Promise<void> {
     back.textContent = "Return home";
     wrap.append(p, h, back);
     viewRoot.appendChild(wrap);
+    threeModeViewMounted(match.name);
     return;
   }
 
@@ -63,6 +66,7 @@ async function showRoute(match: RouteMatch): Promise<void> {
     currentView = module.default;
     await currentView.mount(viewRoot, match.params);
     initReveals(viewRoot);
+    threeModeViewMounted(match.name);
   } catch (err) {
     console.error("View failed to load:", err);
   }

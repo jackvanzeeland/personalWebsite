@@ -1,0 +1,156 @@
+/* 3D mode (the terminal's `three` easter egg). Loaded with threeMode.ts,
+   only after someone types the command. */
+
+html.three-on,
+html.three-on body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.three-on #footer-root {
+  display: none;
+}
+
+.three-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+html.three-dragging .three-viewport,
+html.three-dragging .three-viewport * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.three-camera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-style: preserve-3d;
+}
+
+html.three-on #view-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  transform-style: preserve-3d;
+}
+
+/* Every ancestor between #view-root and a floating block must keep the 3D
+   context alive; each of these properties would flatten it. */
+.three-chain {
+  transform-style: preserve-3d !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  clip-path: none !important;
+  mask: none !important;
+  -webkit-mask: none !important;
+  isolation: auto !important;
+  mix-blend-mode: normal !important;
+  contain: none !important;
+  content-visibility: visible !important;
+}
+
+/* JS drives the transform every frame; a CSS transform transition would lag
+   behind it. Colors and shadows keep their hover transitions. */
+.three-block {
+  transition-property: color, background-color, border-color, box-shadow, opacity !important;
+}
+
+.three-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(10, 16, 32, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  transform: translateX(-50%);
+  animation: three-hud-in 0.5s ease-out 0.4s both;
+}
+
+.three-hud-leaving {
+  animation: three-hud-out 0.3s ease-in both;
+}
+
+.three-hud-title {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 12px var(--accent);
+}
+
+.three-hud-hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.three-hud-btn {
+  flex: none;
+  padding: 5px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-bright);
+  font: inherit;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.three-hud-btn:hover,
+.three-hud-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .three-hud {
+    bottom: 14px;
+    gap: 8px;
+  }
+
+  .three-hud-hint {
+    display: none;
+  }
+}
+
+@keyframes three-hud-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes three-hud-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
