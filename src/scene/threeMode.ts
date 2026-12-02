@@ -646,17 +646,17 @@ function buildHud(): HTMLDivElement {
     const hud = document.createElement('div');
     hud.className = 'three-hud';
     hud.setAttribute('role', 'region');
-    hud.setAttribute('aria-label', '3D mode');
+    hud.setAttribute('aria-label', 'Antigravity mode');
 
     const title = document.createElement('span');
     title.className = 'three-hud-title';
-    title.textContent = '3D';
+    title.textContent = 'ZERO-G';
     const hint = document.createElement('span');
     hint.className = 'three-hud-hint';
     hint.setAttribute('aria-live', 'polite');
     hint.textContent = touch
         ? 'drag to orbit · pinch to zoom · two fingers to pan · double-tap to focus'
-        : 'drag to orbit · WASD to fly · scroll to zoom · double-click to focus · R to reset · esc to exit';
+        : 'drag to orbit · WASD to fly · scroll to zoom · double-click to focus · R to reset · esc to land';
 
     const button = (label: string, act: string): HTMLButtonElement => {
         const b = document.createElement('button');
@@ -666,7 +666,7 @@ function buildHud(): HTMLDivElement {
         b.textContent = label;
         return b;
     };
-    hud.append(title, hint, button('reset', 'reset'), button('exit ✕', 'exit'));
+    hud.append(title, hint, button('reset', 'reset'), button('land ✕', 'exit'));
     hud.addEventListener('click', (e) => {
         const act = (e.target as Element).closest?.<HTMLElement>('[data-act]')?.dataset.act;
         if (act === 'exit') leave();

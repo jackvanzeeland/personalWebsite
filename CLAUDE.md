@@ -41,7 +41,7 @@ Run `lint` + `typecheck` + `test` before calling anything done — none of them 
 - **The particle scene is persistent, not per-view**: `scene/stage.ts` mounts once
   in `main.ts` and morphs formations on navigation — don't mount/unmount three.js
   from inside a view module.
-- **3D mode (`three` in the home terminal) transforms the live DOM, it doesn't copy it**:
+- **3D mode (`antigravity` in the home terminal, `three` as a hidden alias) transforms the live DOM, it doesn't copy it**:
   `scene/threeMode.ts` re-parents `#view-root` under a CSS 3D camera and gives
   blocks in-place transforms, so new pages work in 3D automatically. Blocks are
   picked generically (`[data-reveal]`, `.panel`, boxed elements); per-route layouts

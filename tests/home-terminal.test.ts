@@ -221,27 +221,36 @@ describe('home terminal commands', () => {
     });
 });
 
-describe('three (3D mode easter egg)', () => {
-    it('asks for 3D mode when supported and off', () => {
+describe('antigravity (3D mode easter egg)', () => {
+    it('turns on 3D mode when supported and off', () => {
+        const r = runCommand('antigravity', { ...ctx, three: { supported: true, active: false } });
+        expect(r.effect).toBe('three');
+        expect(text(r)).toContain('gravity disabled');
+    });
+
+    it('keeps three as a hidden alias', () => {
         const r = runCommand('three', { ...ctx, three: { supported: true, active: false } });
         expect(r.effect).toBe('three');
-        expect(text(r)).toContain('3D');
+        expect(text(r)).toContain('three again');
     });
 
     it('toggles back out when already on', () => {
-        const r = runCommand('THREE', { ...ctx, three: { supported: true, active: true } });
+        const r = runCommand('ANTIGRAVITY', { ...ctx, three: { supported: true, active: true } });
         expect(r.effect).toBe('three');
-        expect(text(r)).toContain('back to 2D');
+        expect(text(r)).toContain('restoring gravity');
     });
 
     it('stays flat for reduced-motion visitors', () => {
-        const r = runCommand('three', { ...ctx, three: { supported: false, active: false } });
+        const r = runCommand('antigravity', { ...ctx, three: { supported: false, active: false } });
         expect(r.effect).toBeUndefined();
         expect(text(r)).toContain('reduced motion');
     });
 
-    it('is hidden from help and tab completion', () => {
-        expect(text(runCommand('help', ctx))).not.toMatch(/\bthree\b/);
+    it('help hints at antigravity but never mentions three; neither tab-completes', () => {
+        const help = text(runCommand('help', ctx));
+        expect(help).toContain('psst… try antigravity');
+        expect(help).not.toMatch(/\bthree\b/);
+        expect(complete('anti')).toBe('anti');
         expect(complete('thr')).toBe('thr');
     });
 });
