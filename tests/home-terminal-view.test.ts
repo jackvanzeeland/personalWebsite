@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { BOOT_FLAG, createTerminal } from '../src/app/views/homeTerminalView';
+import { BLACKOUT_MS, BOOT_FLAG, createTerminal } from '../src/app/views/homeTerminalView';
 import { HOME_STATEMENT } from '../src/app/views/homeTerminal';
 
 const NOW = () => new Date('2026-11-01T09:00:00-06:00');
@@ -237,6 +237,35 @@ describe('home terminal view', () => {
         expect(assign).toHaveBeenCalledWith('/projects/superbowl/');
         expect(navigate).not.toHaveBeenCalled();
         t.destroy();
+    });
+
+    it('rm -rf blacks out the screen, then delivers the punchline', () => {
+        const t = mountTerminal({ animate: false });
+        t.input().value = 'rm -rf /';
+        press(t.input(), 'Enter');
+        expect(t.output()).toContain("descending into '/'");
+        expect(document.querySelector('.term-blackout')).toBeNull();
+
+        vi.advanceTimersByTime(1200); // deletion lines finish, then the cut
+        expect(t.output()).toContain("removed '/usr/bin/coffee'");
+        expect(document.querySelector('.term-blackout')).not.toBeNull();
+        expect(t.output()).not.toContain('just kidding');
+
+        vi.advanceTimersByTime(BLACKOUT_MS);
+        expect(t.output()).toContain('just kidding. nice try.');
+        vi.advanceTimersByTime(500);
+        expect(document.querySelector('.term-blackout')).toBeNull();
+        t.destroy();
+    });
+
+    it('leaving the page mid-blackout takes the black screen with it', () => {
+        const t = mountTerminal({ animate: false });
+        t.input().value = 'rm -rf /';
+        press(t.input(), 'Enter');
+        vi.advanceTimersByTime(1200);
+        expect(document.querySelector('.term-blackout')).not.toBeNull();
+        t.destroy();
+        expect(document.querySelector('.term-blackout')).toBeNull();
     });
 
     it('history shows what was typed', () => {

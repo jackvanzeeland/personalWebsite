@@ -352,3 +352,25 @@ a.tone-ok {
     transition: none;
   }
 }
+
+/* rm -rf: an instant cut to black over everything (nav, 3D mode, its HUD),
+   then a fade back in. homeTerminalView.ts adds and removes it. */
+.term-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: #000;
+  cursor: none;
+  opacity: 1;
+  transition: opacity 450ms ease;
+}
+
+.term-blackout.is-lifting {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-blackout {
+    transition: none;
+  }
+}

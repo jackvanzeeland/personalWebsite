@@ -44,8 +44,10 @@ export interface CommandResult {
     /** Index of a progress-bar line that fills during the wait before the next line. */
     progressLine?: number;
     clear?: boolean;
-    /** Toggle 3D mode after printing the lines. */
-    effect?: 'three';
+    /** After the lines: toggle 3D mode, or black out the whole screen for a moment. */
+    effect?: 'three' | 'blackout';
+    /** Lines printed once the effect is over (the blackout's punchline). */
+    afterEffect?: Line[];
 }
 
 export const GITHUB_URL = 'https://github.com/jackvanzeeland';
@@ -112,6 +114,34 @@ function goToProject(cmd: string, slug: string, ctx: CommandContext): CommandRes
 }
 
 type Handler = (args: string[], ctx: CommandContext) => CommandResult;
+
+/** True for rm's recursive-force flags in any spelling: -rf, -fr, -Rf, -r -f, --recursive --force. */
+function isRecursiveForce(args: string[]): boolean {
+    const flags = args.filter((a) => a.startsWith('-'));
+    const has = (short: RegExp, long: string) =>
+        flags.some((f) => (f.startsWith('--') ? f === long : short.test(f)));
+    // Case-insensitive on purpose: caps lock shouldn't spoil the joke.
+    return has(/^-[a-z]*r/i, '--recursive') && has(/^-[a-z]*f/i, '--force');
+}
+
+function rmRf(): CommandResult {
+    const removed = (path: string): Line => [seg('removed ', 'dim'), seg(`'${path}'`)];
+    return {
+        lines: [
+            [seg("rm: descending into '/' …")],
+            removed('/home/jack/side-projects'),
+            removed('/home/jack/resume.pdf'),
+            removed('/var/www/jackvanzeeland.com'),
+            removed('/usr/bin/coffee')
+        ],
+        pace: [0, 260, 200, 200, 180],
+        effect: 'blackout',
+        afterEffect: [
+            [seg('…just kidding. ', 'ok'), seg('nice try.', 'warn')],
+            [seg("(everything's fine. please don't run that on a real machine.)", 'dim')]
+        ]
+    };
+}
 
 function antigravity(cmd: string, ctx: CommandContext): CommandResult {
     if (ctx.three?.active) {
@@ -202,7 +232,7 @@ const COMMANDS: Record<string, Handler> = {
     antigravity: (_args, ctx) => antigravity('antigravity', ctx),
     // Hidden alias for the devs who guess it.
     three: (_args, ctx) => antigravity('three', ctx),
-    rm: () => one(seg('nice try.', 'warn'))
+    rm: (args) => (isRecursiveForce(args) ? rmRf() : one(seg('nice try.', 'warn')))
 };
 
 export function runCommand(input: string, ctx: CommandContext): CommandResult {

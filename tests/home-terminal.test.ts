@@ -104,7 +104,27 @@ describe('home terminal commands', () => {
 
     it('vim and rm easter eggs', () => {
         expect(text(runCommand('vim', ctx))).toContain('never leave');
-        expect(text(runCommand('rm -rf *', ctx))).toBe('nice try.');
+        expect(text(runCommand('rm notes.txt', ctx))).toBe('nice try.');
+        expect(text(runCommand('rm -r notes', ctx))).toBe('nice try.');
+    });
+
+    describe('rm -rf (blackout easter egg)', () => {
+        it('recognises every spelling of recursive + force', () => {
+            for (const cmd of ['rm -rf /', 'rm -fr *', 'rm -Rf ~', 'rm -r -f /', 'rm --recursive --force /', 'RM -RF /']) {
+                expect(runCommand(cmd, ctx).effect, cmd).toBe('blackout');
+            }
+        });
+
+        it('plays out the deletion, then blacks out with a punchline for after', () => {
+            const r = runCommand('rm -rf /', ctx);
+            expect(r.pace).toHaveLength(r.lines.length);
+            expect(text(r)).toContain("removed '/var/www/jackvanzeeland.com'");
+            expect(r.afterEffect!.map(lineText).join('\n')).toContain('just kidding. nice try.');
+        });
+
+        it('sudo rm -rf / still hits the sudoers joke', () => {
+            expect(runCommand('sudo rm -rf /', ctx).effect).toBeUndefined();
+        });
     });
 
     it('echo of html input stays literal', () => {

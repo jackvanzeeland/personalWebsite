@@ -36,6 +36,10 @@ const TYPE_TICK_MS = 18;
 const NAVIGATE_DELAY_MS = 250;
 const RESUME_FILENAME = 'Jack-Van-Zeeland-Resume.pdf';
 const PROGRESS_FRAME_MS = 50;
+/** rm -rf: how long the screen stays black, and the beat before it cuts out. */
+export const BLACKOUT_MS = 3000;
+const BLACKOUT_LEAD_MS = 350;
+const BLACKOUT_FADE_MS = 450;
 const PROGRESS_WIDTH = 40;
 
 function progressText(fraction: number): string {
@@ -283,6 +287,25 @@ export function createTerminal(opts: TerminalOptions): { el: HTMLElement; destro
         else show();
     }
 
+    // ── rm -rf: the whole screen cuts to black, then comes back ──
+    let blackoutEl: HTMLElement | null = null;
+    function blackout(after: Line[]): void {
+        if (destroyed || blackoutEl) return;
+        const shade = node('div', 'term-blackout');
+        shade.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(shade);
+        blackoutEl = shade;
+        later(() => {
+            shade.classList.add('is-lifting');
+            later(() => {
+                shade.remove();
+                if (blackoutEl === shade) blackoutEl = null;
+            }, BLACKOUT_FADE_MS);
+            for (const line of after) output.appendChild(renderLine(line));
+            body.scrollTop = body.scrollHeight;
+        }, BLACKOUT_MS);
+    }
+
     // ── commands ──
     function execute(cmd: string): void {
         finishBoot();
@@ -304,6 +327,10 @@ export function createTerminal(opts: TerminalOptions): { el: HTMLElement; destro
             a.click();
         }
         if (result.effect === 'three') void toggleThreeMode();
+        if (result.effect === 'blackout') {
+            const staged = (result.pace ?? []).reduce((a, b) => a + b, 0);
+            later(() => blackout(result.afterEffect ?? []), staged + BLACKOUT_LEAD_MS);
+        }
         const target = result.navigateTo;
         if (target) later(() => (result.external ? assign(target) : go(target)), NAVIGATE_DELAY_MS);
     }
@@ -346,6 +373,8 @@ export function createTerminal(opts: TerminalOptions): { el: HTMLElement; destro
         el,
         destroy() {
             destroyed = true;
+            blackoutEl?.remove();
+            blackoutEl = null;
             timers.forEach(clearTimeout);
             bootTimers.forEach(clearTimeout);
             stageTimers.forEach(clearTimeout);
