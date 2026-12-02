@@ -225,6 +225,23 @@ function pickBlocks(s: Session): { el: HTMLElement; kind: BlockKind }[] {
     return out;
 }
 
+/**
+ * Re-inserting a subtree resets every scroll position inside it, which would
+ * scroll the terminal's prompt out of sight (and any other inner pane back to
+ * the top). Remember them across the move.
+ */
+function moveKeepingScroll(root: HTMLElement, move: () => void): void {
+    const saved: [HTMLElement, number, number][] = [];
+    root.querySelectorAll<HTMLElement>('*').forEach((el) => {
+        if (el.scrollTop || el.scrollLeft) saved.push([el, el.scrollTop, el.scrollLeft]);
+    });
+    move();
+    for (const [el, top, left] of saved) {
+        el.scrollTop = top;
+        el.scrollLeft = left;
+    }
+}
+
 function releaseBlocks(s: Session): void {
     for (const b of s.blocks) {
         b.el.classList.remove('three-block');
@@ -747,8 +764,10 @@ export function enterThreeMode(route: string): void {
     // pixels under the same screen point.
     viewRoot.style.width = `${pageWidth}px`;
     html.classList.add('three-on');
-    cameraEl.appendChild(viewRoot);
+    // Attach the camera first: scroll positions only survive a move into a
+    // subtree that's already in the document.
     document.body.append(viewport, s.hud);
+    moveKeepingScroll(viewRoot, () => cameraEl.appendChild(viewRoot));
     render(s);
 
     if (document.activeElement instanceof HTMLElement && document.activeElement.matches(FORM_FIELD)) {
@@ -816,7 +835,7 @@ function teardown(s: Session): void {
     releaseBlocks(s);
     s.viewRoot.style.width = '';
     const next = s.restoreNext && s.restoreNext.parentNode === s.restoreParent ? s.restoreNext : null;
-    s.restoreParent.insertBefore(s.viewRoot, next);
+    moveKeepingScroll(s.viewRoot, () => s.restoreParent.insertBefore(s.viewRoot, next));
     s.viewport.remove();
     s.hud.remove();
     document.documentElement.classList.remove('three-on', 'three-dragging');

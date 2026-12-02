@@ -42,6 +42,21 @@ html.three-on #view-root {
   transform-style: preserve-3d;
 }
 
+/* The camera, #view-root and the chain wrappers all stay on the z=0 plane as
+   invisible boxes. Anything floating *behind* that plane (the terminal, the
+   avatar, the journey road) would be unclickable under them, so they let
+   pointers through and only the floating blocks take hits. Empty space falls
+   through to .three-viewport, which is where drags start. */
+.three-camera,
+html.three-on #view-root,
+.three-chain {
+  pointer-events: none !important;
+}
+
+.three-block {
+  pointer-events: auto;
+}
+
 /* Every ancestor between #view-root and a floating block must keep the 3D
    context alive; each of these properties would flatten it. */
 .three-chain {
