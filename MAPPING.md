@@ -53,6 +53,12 @@ index.html
 scene/stage.ts → scheduleScene()   (mounted once by main.ts, outlives route changes)
 └── SceneDirector.ts owns the renderer; morphs between scene/formations/*.ts on navigation
     ├── monogram.ts · lattice.ts · constellation.ts · nebula.ts · signalWave.ts
+
+scene/threeModeState.ts   (static facade; main.ts reports every route mount to it)
+└── threeMode.ts   lazy-loaded by the home terminal's `antigravity` command (alias `three`):
+    moves #view-root under a CSS 3D camera, floats its blocks in place
+    (layouts: threeLayouts.ts), and drives the particle camera via
+    stage.setSceneCameraDriver(). Esc / the command again restores the page.
 ```
 
 ## Data sources

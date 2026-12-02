@@ -27,6 +27,8 @@ export interface CommandContext {
     projects?: ProjectEntry[];
     /** Commands typed this session, oldest first (including the current one). */
     history?: string[];
+    /** 3D mode (the `three` easter egg): can it run here, and is it on right now? */
+    three?: { supported: boolean; active: boolean };
 }
 export interface CommandResult {
     lines: Line[];
@@ -42,6 +44,8 @@ export interface CommandResult {
     /** Index of a progress-bar line that fills during the wait before the next line. */
     progressLine?: number;
     clear?: boolean;
+    /** Toggle 3D mode after printing the lines. */
+    effect?: 'three';
 }
 
 export const GITHUB_URL = 'https://github.com/jackvanzeeland';
@@ -109,11 +113,29 @@ function goToProject(cmd: string, slug: string, ctx: CommandContext): CommandRes
 
 type Handler = (args: string[], ctx: CommandContext) => CommandResult;
 
+function antigravity(cmd: string, ctx: CommandContext): CommandResult {
+    if (ctx.three?.active) {
+        return { lines: [[seg('restoring gravity … '), seg('everything lands', 'dim')]], effect: 'three' };
+    }
+    if (ctx.three && !ctx.three.supported) {
+        return one(seg(`${cmd}: your system prefers reduced motion, so gravity stays on.`, 'dim'));
+    }
+    return {
+        lines: [
+            [seg('==> ', 'ok'), seg('import antigravity')],
+            [seg('  gravity disabled … '), seg('everything is floating', 'ok')],
+            [seg(`  drag to orbit · WASD to fly · esc (or ${cmd} again) to land`, 'dim')]
+        ],
+        effect: 'three'
+    };
+}
+
 const COMMANDS: Record<string, Handler> = {
     help: () => ({
         lines: [
             [seg('available commands', 'bright')],
-            ...HELP.map(([cmd, desc]): Line => [seg('  '), seg(cmd.padEnd(16), 'ok'), seg(desc)])
+            ...HELP.map(([cmd, desc]): Line => [seg('  '), seg(cmd.padEnd(16), 'ok'), seg(desc)]),
+            [seg('psst… try ', 'dim'), seg('antigravity', 'ok')]
         ]
     }),
     ls: (args, ctx) => {
@@ -176,6 +198,10 @@ const COMMANDS: Record<string, Handler> = {
             ? one(seg('✓ permission granted. ', 'ok'), { text: '/contact', tone: 'ok', href: '/contact' }, seg(" — let's talk."))
             : one(seg('jack is not in the sudoers file. This incident will be reported.', 'warn')),
     vim: () => one(seg('you can check out any time you like, but you can never leave.', 'dim')),
+    // Easter egg (3D mode): hinted at in help, left out of tab completion.
+    antigravity: (_args, ctx) => antigravity('antigravity', ctx),
+    // Hidden alias for the devs who guess it.
+    three: (_args, ctx) => antigravity('three', ctx),
     rm: () => one(seg('nice try.', 'warn'))
 };
 

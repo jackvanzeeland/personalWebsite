@@ -11,11 +11,13 @@
 
 import { getGraphicsTier } from '../utils/capabilities';
 import type { FormationBuilder } from './formationTypes';
+import type { CameraDriver } from './SceneDirector';
 
 type DirectorModule = typeof import('./SceneDirector');
 
 let mod: DirectorModule | null = null;
 let pending: FormationBuilder | null = null;
+let pendingDriver: CameraDriver | null = null;
 let scheduled = false;
 let loading: Promise<void> | null = null;
 
@@ -34,6 +36,12 @@ export function requestFormation(builder: FormationBuilder): void {
     mod?.requestFormation(builder);
 }
 
+/** Hand the particle camera to 3D mode (null gives it back). */
+export function setSceneCameraDriver(driver: CameraDriver | null): void {
+    pendingDriver = driver;
+    mod?.setCameraDriver(driver);
+}
+
 export function pauseScene(): void {
     mod?.getDirector()?.pause();
 }
@@ -48,6 +56,7 @@ function load(): Promise<void> {
             mod = await import('./SceneDirector');
             mod.createDirector();
             if (pending) mod.requestFormation(pending);
+            if (pendingDriver) mod.setCameraDriver(pendingDriver);
             resolveReady(Boolean(mod.getDirector()));
         } catch {
             mod = null; // scene is a progressive enhancement — never break the page

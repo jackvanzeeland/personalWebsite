@@ -220,3 +220,37 @@ describe('home terminal commands', () => {
         });
     });
 });
+
+describe('antigravity (3D mode easter egg)', () => {
+    it('turns on 3D mode when supported and off', () => {
+        const r = runCommand('antigravity', { ...ctx, three: { supported: true, active: false } });
+        expect(r.effect).toBe('three');
+        expect(text(r)).toContain('gravity disabled');
+    });
+
+    it('keeps three as a hidden alias', () => {
+        const r = runCommand('three', { ...ctx, three: { supported: true, active: false } });
+        expect(r.effect).toBe('three');
+        expect(text(r)).toContain('three again');
+    });
+
+    it('toggles back out when already on', () => {
+        const r = runCommand('ANTIGRAVITY', { ...ctx, three: { supported: true, active: true } });
+        expect(r.effect).toBe('three');
+        expect(text(r)).toContain('restoring gravity');
+    });
+
+    it('stays flat for reduced-motion visitors', () => {
+        const r = runCommand('antigravity', { ...ctx, three: { supported: false, active: false } });
+        expect(r.effect).toBeUndefined();
+        expect(text(r)).toContain('reduced motion');
+    });
+
+    it('help hints at antigravity but never mentions three; neither tab-completes', () => {
+        const help = text(runCommand('help', ctx));
+        expect(help).toContain('psst… try antigravity');
+        expect(help).not.toMatch(/\bthree\b/);
+        expect(complete('anti')).toBe('anti');
+        expect(complete('thr')).toBe('thr');
+    });
+});

@@ -12,6 +12,7 @@
 import { PROJECTS } from '../../data/projects';
 import { WORK_ITEMS, workItemHref } from '../../data/workItems';
 import { navigate as routerNavigate } from '../router';
+import { isThreeModeActive, threeModeSupported, toggleThreeMode } from '../../scene/threeModeState';
 import {
     CommandHistory,
     HOME_STATEMENT,
@@ -124,7 +125,8 @@ export function createTerminal(opts: TerminalOptions): { el: HTMLElement; destro
         projectCount: PROJECTS.length,
         now: now(),
         projects: PROJECT_ENTRIES,
-        history: history.entries()
+        history: history.entries(),
+        three: { supported: threeModeSupported(), active: isThreeModeActive() }
     });
 
     const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -301,6 +303,7 @@ export function createTerminal(opts: TerminalOptions): { el: HTMLElement; destro
             a.setAttribute('download', RESUME_FILENAME);
             a.click();
         }
+        if (result.effect === 'three') void toggleThreeMode();
         const target = result.navigateTo;
         if (target) later(() => (result.external ? assign(target) : go(target)), NAVIGATE_DELAY_MS);
     }
