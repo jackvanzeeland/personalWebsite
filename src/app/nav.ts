@@ -5,12 +5,15 @@
 
 import type { RouteName } from "./router";
 
-const LINKS: { label: string; href: string; matches: RouteName[] }[] = [
+// /pwa is the app store, a separate Next.js app behind its own CloudFront path,
+// so it must skip the SPA router (data-external) and has no route to match.
+const LINKS: { label: string; href: string; matches: RouteName[]; external?: boolean }[] = [
   { label: "01 HOME", href: "/", matches: ["home"] },
   { label: "02 PROJECTS", href: "/projects", matches: ["work", "workDetail"] },
   { label: "03 JOURNEY", href: "/journey", matches: ["journey"] },
   { label: "04 BEYOND", href: "/beyond", matches: ["beyond"] },
   { label: "05 CONTACT", href: "/contact", matches: ["contact"] },
+  { label: "06 APPS", href: "/pwa", matches: [], external: true },
 ];
 
 export function renderNav(active: RouteName): HTMLElement {
@@ -30,6 +33,7 @@ export function renderNav(active: RouteName): HTMLElement {
     const a = document.createElement("a");
     a.href = link.href;
     a.textContent = link.label;
+    if (link.external) a.setAttribute("data-external", "");
     if (link.matches.includes(active)) {
       a.setAttribute("aria-current", "page");
     }

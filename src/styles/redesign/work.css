@@ -114,6 +114,31 @@
   min-height: 44px;
 }
 
+.work-store {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 16px;
+  padding: 18px 22px;
+  border-radius: 18px;
+}
+
+.work-store-text {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-dim);
+}
+
+.work-store-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-body-sm);
+  font-weight: 500;
+}
+
 .work-app-story {
   color: var(--text-dim);
 }

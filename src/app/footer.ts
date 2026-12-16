@@ -3,6 +3,7 @@
 import { icon, IconName } from './icons';
 
 const LINKS: [string, string, IconName][] = [
+    ['/pwa', 'APPS', 'grid'],
     ['https://www.linkedin.com/in/jack-van-zeeland-aab0a7221/', 'LINKEDIN', 'linkedin'],
     ['https://github.com/jackvanzeeland', 'GITHUB', 'github'],
     ['mailto:jack.vanzeeland@outlook.com', 'EMAIL', 'mail']
@@ -25,7 +26,10 @@ export function renderFooter(): HTMLElement {
         a.href = href;
         a.appendChild(icon(iconName, 13));
         a.appendChild(document.createTextNode(label));
-        if (!href.startsWith('mailto:')) {
+        if (href === '/pwa') {
+            // Same site, but served by the store app rather than this SPA.
+            a.setAttribute('data-external', '');
+        } else if (!href.startsWith('mailto:')) {
             a.setAttribute('data-external', '');
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
