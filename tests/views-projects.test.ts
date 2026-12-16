@@ -55,10 +55,8 @@ describe('apps shelf', () => {
         expect(story('Budget Tracker')?.getAttribute('href')).toBe('/projects/budget-tracker');
         // Woku moved to its own subdomain, so /projects/woku is the SPA detail page
         expect(story('Woku')?.getAttribute('href')).toBe('/projects/woku');
-        // /projects/mortgage-simulator/ is the app itself (CloudFront behavior)
-        expect(story('Mortgage Simulator')).toBeNull();
-        const mortgage = tile('Mortgage Simulator').querySelector<HTMLAnchorElement>('a.work-app-open')!;
-        expect(mortgage.target).toBe('');
+        // Mortgage Simulator moved to its own subdomain too
+        expect(story('Mortgage Simulator')?.getAttribute('href')).toBe('/projects/mortgage-simulator');
     });
 });
 
