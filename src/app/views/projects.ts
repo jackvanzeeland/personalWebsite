@@ -176,7 +176,21 @@ const view: View = {
     appsHead.querySelector("h2")!.id = "work-apps-title";
     const shelf = el("div", "work-app-grid");
     APP_ITEMS.forEach((item) => shelf.appendChild(renderAppTile(item)));
-    apps.append(appsHead, shelf);
+    const store = el("div", "work-store panel");
+    store.setAttribute("data-reveal", "");
+    store.appendChild(
+      el(
+        "p",
+        "work-store-text",
+        "My apps also live together in one store, with a single sign-in.",
+      ),
+    );
+    const storeLink = el("a", "work-store-open", "Open the app store ↗");
+    storeLink.href = "/pwa";
+    // Served by the store app behind its own CloudFront path, not this SPA.
+    storeLink.setAttribute("data-external", "");
+    store.appendChild(storeLink);
+    apps.append(appsHead, shelf, store);
     section.appendChild(apps);
 
     // Project index

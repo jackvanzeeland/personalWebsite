@@ -23,6 +23,12 @@ const tile = (title: string): Element =>
     )!;
 
 describe('apps shelf', () => {
+    it('links to the app store past the SPA router', () => {
+        const open = root.querySelector<HTMLAnchorElement>('.work-store a.work-store-open')!;
+        expect(open.getAttribute('href')).toBe('/pwa');
+        expect(open.hasAttribute('data-external')).toBe(true);
+    });
+
     it('shows exactly the live apps, each with its icon', () => {
         const names = [...root.querySelectorAll('.work-app-name')].map((n) => n.textContent);
         expect(names.sort()).toEqual([...APP_TITLES].sort());
