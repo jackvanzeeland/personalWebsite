@@ -6,7 +6,7 @@ describe('renderNav', () => {
         const nav = renderNav('work');
         const links = [...nav.querySelectorAll('.site-nav-links a')];
         expect(links.map((a) => a.getAttribute('href'))).toEqual([
-            '/', '/projects', '/journey', '/beyond', '/contact', '/pwa'
+            '/', '/projects', '/journey', '/beyond', '/pwa', '/contact'
         ]);
         expect(nav.textContent).toContain('01');
         expect(nav.textContent).toContain('06');

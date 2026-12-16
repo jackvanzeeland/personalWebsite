@@ -12,8 +12,8 @@ const LINKS: { label: string; href: string; matches: RouteName[]; external?: boo
   { label: "02 PROJECTS", href: "/projects", matches: ["work", "workDetail"] },
   { label: "03 JOURNEY", href: "/journey", matches: ["journey"] },
   { label: "04 BEYOND", href: "/beyond", matches: ["beyond"] },
-  { label: "05 CONTACT", href: "/contact", matches: ["contact"] },
-  { label: "06 APPS", href: "/pwa", matches: [], external: true },
+  { label: "05 APPS", href: "/pwa", matches: [], external: true },
+  { label: "06 CONTACT", href: "/contact", matches: ["contact"] },
 ];
 
 export function renderNav(active: RouteName): HTMLElement {

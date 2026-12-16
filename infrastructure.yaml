@@ -358,7 +358,23 @@ Resources:
             Id: BudgetTrackerVercelOrigin
             CustomOriginConfig:
               OriginProtocolPolicy: https-only
+          # PWA app store (separate Next.js app on Vercel)
+          - DomainName: "pwa-store-seven.vercel.app"
+            Id: PwaStoreVercelOrigin
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
         CacheBehaviors:
+          # PWA app store (Vercel). Mirrors the behavior first added by hand on
+          # the live distribution: all methods, caching disabled, all viewer
+          # headers/cookies/query forwarded except Host, no site CSP.
+          - PathPattern: "/pwa*"
+            TargetOriginId: PwaStoreVercelOrigin
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachedMethods: [GET, HEAD]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+            Compress: true
           # Exact path (no trailing slash)
           - PathPattern: "/projects/superbowl"
             TargetOriginId: SuperbowlS3Origin
