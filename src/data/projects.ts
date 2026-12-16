@@ -144,7 +144,7 @@ export const PROJECTS: Project[] = [
     technologies: ["React", "TypeScript", "Vite"],
     tags: ["Finance", "Tools"],
     github_link: "",
-    image: "https://jackvanzeeland.com/projects/mortgage-simulator/logo.jpg",
+    image: "https://mortgage.jackvanzeeland.com/logo.jpg",
     imageStyle: "icon",
     app: {
       pitch: "Amortization and interest you can tweak to weigh renting vs. buying.",
@@ -155,7 +155,7 @@ export const PROJECTS: Project[] = [
     youtube_link: "",
     tiktok_link: "",
     live_demo: "",
-    webpage_link: "/projects/mortgage-simulator/",
+    webpage_link: "https://mortgage.jackvanzeeland.com",
   },
   {
     title: "Wordle Algorithm Solver",
