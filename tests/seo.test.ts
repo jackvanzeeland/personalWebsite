@@ -108,7 +108,10 @@ describe('metaDescription', () => {
 describe('prerender route list', () => {
     it('skips project paths CloudFront hands to their own apps', () => {
         const owned = cdnOwnedProjectPaths(infra);
-        expect(owned.has('/projects/budget-tracker')).toBe(true);
+        expect(owned.has('/projects/superbowl')).toBe(true);
+        // Apps that moved to their own subdomains keep a case study here
+        expect(owned.has('/projects/woku')).toBe(false);
+        expect(routes.some((r) => r.path === '/projects/woku')).toBe(true);
         routes.forEach((r) => expect(owned.has(r.path), r.path).toBe(false));
     });
 
