@@ -3,7 +3,7 @@ import projectsView from '../src/app/views/projects';
 import { PROJECTS } from '../src/data/projects';
 import { APP_ITEMS, INDEX_ITEMS, indexWorkTags } from '../src/data/workItems';
 
-const APP_TITLES = ['Budget Tracker', 'Journal', 'Lists', 'Mortgage Simulator', 'NameKeep', 'Woku'];
+const APP_TITLES = ['Budget Tracker', 'Journal', 'Lists', 'Mortgage Simulator', 'NameKeep', 'Woku', 'Would You Rather'];
 
 let root: HTMLElement;
 

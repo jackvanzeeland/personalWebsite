@@ -117,6 +117,29 @@ export const PROJECTS: Project[] = [
     webpage_link: "https://woku.jackvanzeeland.com/",
   },
   {
+    title: "Would You Rather",
+    description:
+      "Built a party game of impossible choices with 1,033 curated dilemmas across 8 categories. Players pick the categories that suit the room, read each dilemma out loud, and settle it together. Supports keyboard controls, light and dark themes, and works offline once installed — no account required.",
+    originStory:
+      "I used to have a couple of go-to Would You Rather games on my phone. I loved them — they were always a fun conversation starter, or a game to play among friends.\n\nThen one day, they suddenly got put behind a paywall. I wasn't going to pay for that. I figured I could make a version that was just as good, if not better, on my own.\n\nSo I did.",
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
+    tags: ["Games", "Creative"],
+    github_link: "https://github.com/jackvanzeeland/would-you-rather",
+    image: "https://wouldyourather.jackvanzeeland.com/icons/apple-touch-icon.png",
+    imageStyle: "icon",
+    app: {
+      pitch: "Hundreds of impossible choices, picked by the people in the room.",
+      proof: "Free, offline party game",
+    },
+    page: "",
+    is_interactive: true,
+    featured: true,
+    youtube_link: "",
+    tiktok_link: "",
+    live_demo: "",
+    webpage_link: "https://wouldyourather.jackvanzeeland.com",
+  },
+  {
     title: "Super Bowl Competition",
     description:
       "Created a system for a Super Bowl prop bet competition, where participants ranked their confidence in 20 prop outcomes. The tool validated confidence values, compared predictions to real results, and calculated each participant's score to determine the winner.",
