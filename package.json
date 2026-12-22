@@ -17,7 +17,7 @@
     "og:images": "vite-node scripts/generate-og-images.ts"
   },
   "dependencies": {
-    "papaparse": "^5.5.4",
+    "papaparse": "^5.7.2",
     "qrious": "^4.0.2",
     "three": "^0.185.1"
   },
